@@ -67,7 +67,14 @@ function render(d) {
   if (next !== shown) {
     shown = next;
     $("log").replaceChildren(...d.messages.map(m => {
-      const e = document.createElement("div"); e.className = "m " + m.role; e.textContent = m.text; return e; }));
+      const e = document.createElement("div"); e.className = "m " + m.role;
+      if (m.role === "user") { e.textContent = m.text; return e; }
+      m.text.split(/\*\*(.+?)\*\*/g).forEach((part, i) => {
+        const el = document.createElement(i % 2 ? "strong" : "span");
+        el.textContent = part;
+        e.appendChild(el);
+      });
+      return e; }));
     $("log").scrollTop = $("log").scrollHeight;
   }
   waiting = !!d.pending;
