@@ -200,3 +200,13 @@ def test_clear_requests_are_routed_even_if_the_model_picks_wrong(tmp_path, first
 def test_policy_questions_are_not_forced_to_an_action_agent(tmp_path, text):
     graph, _ = make(tmp_path, say("policy_agent"), say("Here is the policy."))
     assert ask(graph, text)["next_agent"] == "policy_agent"
+
+
+
+
+def test_final_sale_and_shipped_rules(tmp_path):
+    from support.tools import cancel_problem, refund_problem
+
+    store = SqliteStore(tmp_path / "s.sqlite")
+    assert "Final sale" in refund_problem(store, store.get_order("2003"))
+    assert "only processing" in cancel_problem(store, store.get_order("2001"))
